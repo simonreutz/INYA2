@@ -32,6 +32,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:
 }
 @media(max-width:430px){
   #shell{width:100vw;height:100dvh;border-radius:0}
+  .screen{min-width:100vw;width:100vw;height:100dvh;}
   body{background:#060e1c}
 }
 
@@ -58,14 +59,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:
 
 /* ── screens container ─────────────────────────────────────────────────── */
 #screens{
-  position:absolute;inset:0;z-index:1;
+  position:absolute;top:0;left:0;bottom:0;right:0;z-index:1;
   display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
 }
 .screen{
   min-width:390px;width:390px;height:844px;
-  overflow-y:auto;overflow-x:hidden;
+  overflow-y:scroll;overflow-x:hidden;
   padding-bottom:130px;
+  -webkit-overflow-scrolling:touch;
   -ms-overflow-style:none;scrollbar-width:none;
+  overscroll-behavior-y:contain;
 }
 .screen::-webkit-scrollbar{display:none}
 @media(max-width:430px){.screen{min-width:100vw;width:100vw}}
@@ -75,14 +79,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:
   display:flex;justify-content:space-between;align-items:center;
   padding:14px 28px 0;color:rgba(255,255,255,0.75);
   font-size:13px;font-weight:500;letter-spacing:.02em;
-  position:sticky;top:0;z-index:10;
 }
-.sbar::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(to bottom,rgba(6,14,28,.95),rgba(6,14,28,0));
-  pointer-events:none;
-}
-.sbar>*{position:relative;z-index:1}
 .sbar .time{font-size:15px;font-weight:500}
 .sbar .icons{display:flex;gap:5px;align-items:center;font-size:13px}
 
@@ -1087,7 +1084,8 @@ const scW = document.querySelector('.screen').offsetWidth || 390;
 
 function goTo(n) {
   curTab = n;
-  document.getElementById('screens').style.transform = `translateX(-${n * scW}px)`;
+  const w = document.querySelector('.screen').offsetWidth;
+  document.getElementById('screens').style.transform = `translateX(-${n * w}px)`;
   for (let i = 0; i < 5; i++) {
     ['nn','nl','np'].forEach(p => {
       const el = document.getElementById(p+i);
@@ -1095,7 +1093,9 @@ function goTo(n) {
       el.classList.toggle('on', i === n);
     });
   }
-  document.querySelectorAll('.screen')[n].scrollTo(0, 0);
+  const screens = document.querySelectorAll('.screen');
+  screens[n].scrollTop = 0;
+  screens.forEach((s,i) => { s.style.overflowY = i===n ? 'scroll' : 'hidden'; });
 }
 
 // ── transfer flow ─────────────────────────────────────────────────────────────
@@ -1366,6 +1366,11 @@ function buildQR() {
     `<div class="qr-cell${v ? ' f' : ''}"></div>`
   ).join('');
 }
+
+// init: only active screen scrollable
+document.querySelectorAll('.screen').forEach((s,i) => {
+  s.style.overflowY = i===0 ? 'scroll' : 'hidden';
+});
 
 // handle screen width changes
 window.addEventListener('resize', () => {
