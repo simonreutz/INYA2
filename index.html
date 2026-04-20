@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>INYA — Boat Identity</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── reset & base ──────────────────────────────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#060e1c; --navy2:#0a1628; --navy3:#0f2040;
+  --gold:#c9973a; --goldl:#e8b455; --goldxl:#f5ca72;
+  --teal:#1d9e75; --tealb:rgba(29,158,117,0.12);
+  --red:#e05a4a; --redb:rgba(224,90,74,0.1);
+  --amber:#e8a030; --amberb:rgba(232,160,48,0.1);
+  --white:#ffffff;
+  --g1:rgba(255,255,255,0.06); --g2:rgba(255,255,255,0.04);
+  --b1:rgba(255,255,255,0.08); --b2:rgba(255,255,255,0.05);
+  --text-p:rgba(255,255,255,0.95); --text-s:rgba(255,255,255,0.5);
+  --text-t:rgba(255,255,255,0.28);
+  --sans:'DM Sans',sans-serif; --serif:'Cormorant Garamond',serif;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:var(--sans)}
+
+/* ── phone shell ───────────────────────────────────────────────────────── */
+#shell{
+  width:390px; height:844px; position:relative; overflow:hidden;
+  background:var(--navy); border-radius:52px;
+  box-shadow:0 0 0 1px rgba(255,255,255,0.07),0 60px 160px rgba(0,0,0,0.9);
+  margin:auto; display:block;
+}
+@media(max-width:430px){
+  #shell{width:100vw;height:100dvh;border-radius:0}
+  body{background:#060e1c}
+}
+
+/* ── animated ocean background ────────────────────────────────────────── */
+#bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 140% 70% at 65% -5%, rgba(14,60,120,0.85) 0%,transparent 55%),
+    radial-gradient(ellipse 80% 60% at -5% 50%, rgba(8,38,80,0.7) 0%,transparent 50%),
+    radial-gradient(ellipse 60% 40% at 110% 75%, rgba(6,28,64,0.6) 0%,transparent 50%),
+    linear-gradient(180deg,#05101e 0%,#030b18 50%,#020810 100%);
+  animation:bgPulse 12s ease-in-out infinite alternate;
+}
+@keyframes bgPulse{
+  from{filter:brightness(1)}
+  to{filter:brightness(1.08)}
+}
+#bg::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(-45deg,transparent 0,transparent 80px,rgba(255,255,255,0.007) 80px,rgba(255,255,255,0.007) 81px);
+  animation:drift 14s linear infinite;
+}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(81px,81px)}}
+
+/* ── screens container ─────────────────────────────────────────────────── */
+#screens{
+  position:absolute;inset:0;z-index:1;
+  display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1);
+}
+.screen{
+  min-width:390px;width:390px;height:844px;
+  overflow-y:auto;overflow-x:hidden;
+  padding-bottom:90px;
+  -ms-overflow-style:none;scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+@media(max-width:430px){.screen{min-width:100vw;width:100vw}}
+
+/* ── status bar ────────────────────────────────────────────────────────── */
+.sbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 28px 0;color:rgba(255,255,255,0.75);
+  font-size:13px;font-weight:500;letter-spacing:.02em;
+  position:sticky;top:0;z-index:10;
+}
+.sbar::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(6,14,28,.95),rgba(6,14,28,0));
+  pointer-events:none;
+}
+.sbar>*{position:relative;z-index:1}
+.sbar .time{font-size:15px;font-weight:500}
+.sbar .icons{display:flex;gap:5px;align-items:center;font-size:13px}
+
+/* ── top nav ───────────────────────────────────────────────────────────── */
+.topnav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 24px 0;
+}
+.logo{font-family:var(--serif);font-size:26px;font-weight:300;letter-spacing:9px;color:#fff}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--goldl));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:500;color:#0a1628;letter-spacing:.5px;
+  cursor:pointer;
+}
+
+/* ── hero boat card ────────────────────────────────────────────────────── */
+.hero-card{
+  margin:22px 16px 0;border-radius:28px;overflow:hidden;
+  position:relative;height:230px;cursor:pointer;
+  border:1px solid rgba(255,255,255,0.07);
+}
+/* boat photo using unsplash sailing image */
+.hero-photo{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1500932334442-8761ee4810a7?w=800&q=80') center/cover no-repeat;
+}
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(
+    to bottom,
+    rgba(4,12,28,0.15) 0%,
+    rgba(4,12,28,0.3) 40%,
+    rgba(4,12,28,0.88) 80%,
+    rgba(4,12,28,0.97) 100%
+  );
+}
+.hero-content{
+  position:relative;z-index:1;padding:18px 22px 20px;
+  height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+}
+.hero-eyebrow{
+  font-size:8.5px;letter-spacing:3px;color:rgba(201,151,58,0.9);
+  text-transform:uppercase;font-weight:500;margin-bottom:4px;
+}
+.hero-name{
+  font-family:var(--serif);font-size:40px;font-weight:300;color:#fff;
+  letter-spacing:.5px;line-height:1;margin-bottom:3px;
+}
+.hero-meta{font-size:12px;color:rgba(255,255,255,0.45);letter-spacing:.3px;margin-bottom:16px}
+
+.hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+
+.record-wrap{}
+.record-lbl{font-size:8px;letter-spacing:2.5px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:5px}
+.record-row{display:flex;align-items:center;gap:8px}
+.record-bar{width:90px;height:3px;background:rgba(255,255,255,0.12);border-radius:2px;overflow:hidden}
+.record-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--goldl));border-radius:2px;width:84%}
+.record-pct{font-size:13px;font-weight:500;color:var(--goldl)}
+
+.loc-chip{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 11px;border-radius:100px;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);
+  font-size:10.5px;color:rgba(255,255,255,0.6);letter-spacing:.2px;
+  backdrop-filter:blur(10px);
+}
+.loc-dot{width:6px;height:6px;border-radius:50%;background:#3db88a;animation:locPulse 2s ease-in-out infinite}
+@keyframes locPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.8)}}
+
+/* ── status strip ──────────────────────────────────────────────────────── */
+.status-strip{
+  margin:14px 16px 0;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:18px;
+  padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(10px);
+}
+.status-left{display:flex;align-items:center;gap:8px}
+.status-dot-wrap{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(61,184,138,0.2);
+  display:flex;align-items:center;justify-content:center;
+}
+.status-dot{width:5px;height:5px;border-radius:50%;background:#3db88a}
+.status-text{font-size:13px;color:var(--text-p);font-weight:500}
+.status-sub{font-size:11px;color:var(--text-s);margin-top:1px}
+.haul-chip{
+  font-size:10.5px;color:var(--amber);
+  background:var(--amberb);border:1px solid rgba(232,160,48,0.2);
+  padding:5px 10px;border-radius:100px;letter-spacing:.2px;
+}
+
+/* ── stat grid ─────────────────────────────────────────────────────────── */
+.stat-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;padding:14px 16px 0;
+}
+.stat-card{
+  background:rgba(255,255,255,0.035);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:18px;padding:14px 12px;text-align:center;
+  backdrop-filter:blur(10px);position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);
+}
+.stat-n{
+  font-family:var(--serif);font-size:28px;font-weight:400;
+  color:#fff;line-height:1;margin-bottom:4px;
+}
+.stat-n.warn{color:var(--amber)} .stat-n.bad{color:var(--red)} .stat-n.ok{color:var(--teal)}
+.stat-l{font-size:9.5px;color:var(--text-t);letter-spacing:.5px}
+
+/* ── value card ────────────────────────────────────────────────────────── */
+.value-card{
+  margin:14px 16px 0;
+  background:rgba(201,151,58,0.06);
+  border:1px solid rgba(201,151,58,0.14);
+  border-radius:18px;padding:16px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(10px);position:relative;overflow:hidden;
+  cursor:pointer;
+}
+.value-card::before{
+  content:'';position:absolute;top:0;left:20px;right:20px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,151,58,0.25),transparent);
+}
+.val-left{}
+.val-eyebrow{font-size:8.5px;letter-spacing:2.5px;color:rgba(201,151,58,0.6);text-transform:uppercase;margin-bottom:5px}
+.val-number{font-family:var(--serif);font-size:26px;font-weight:300;color:var(--goldl);letter-spacing:.5px}
+.val-range{font-size:10.5px;color:rgba(201,151,58,0.45);margin-top:2px}
+.val-right{text-align:right}
+.val-roi{font-size:10.5px;color:rgba(201,151,58,0.5);margin-bottom:3px}
+.val-roi-num{font-family:var(--serif);font-size:22px;color:var(--gold)}
+
+/* ── section heading ───────────────────────────────────────────────────── */
+.sec-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:22px 20px 10px;
+}
+.sec-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text-t);font-weight:400}
+.sec-link{font-size:12px;color:var(--gold);opacity:.75;cursor:pointer}
+
+/* ── glass list cards ──────────────────────────────────────────────────── */
+.card-list{padding:0 16px;display:flex;flex-direction:column;gap:9px}
+
+.gcard{
+  background:rgba(255,255,255,0.035);
+  border:1px solid rgba(255,255,255,0.065);
+  border-radius:20px;padding:15px 16px;
+  display:flex;align-items:center;gap:13px;
+  backdrop-filter:blur(16px);position:relative;overflow:hidden;
+  cursor:pointer;transition:background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.gcard:active{background:rgba(255,255,255,0.06)}
+.gcard::before{
+  content:'';position:absolute;top:0;left:18px;right:18px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);
+}
+.gcard-icon{
+  width:44px;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.gi-ok{background:rgba(29,158,117,0.12)} .gi-warn{background:rgba(232,160,48,0.12)} .gi-bad{background:rgba(224,90,74,0.1)}
+.gcard-body{flex:1;min-width:0}
+.gcard-title{font-size:13.5px;font-weight:500;color:var(--text-p);margin-bottom:3px;letter-spacing:.1px}
+.gcard-sub{font-size:11px;color:var(--text-s);letter-spacing:.1px}
+.gbadge{
+  font-size:9.5px;font-weight:500;padding:4px 9px;border-radius:100px;
+  letter-spacing:.3px;flex-shrink:0;
+}
+.gb-ok{background:rgba(29,158,117,0.12);color:#3db88a;border:1px solid rgba(29,158,117,0.2)}
+.gb-warn{background:rgba(232,160,48,0.1);color:var(--amber);border:1px solid rgba(232,160,48,0.2)}
+.gb-bad{background:rgba(224,90,74,0.1);color:var(--red);border:1px solid rgba(224,90,74,0.2)}
+.gb-push{background:rgba(29,158,117,0.08);color:rgba(29,158,117,0.7);border:1px solid rgba(29,158,117,0.15)}
+
+/* ── share CTA ─────────────────────────────────────────────────────────── */
+.share-cta{
+  margin:14px 16px 0;
+  background:rgba(201,151,58,0.06);border:1px solid rgba(201,151,58,0.16);
+  border-radius:20px;padding:17px 18px;
+  display:flex;align-items:center;gap:14px;
+  backdrop-filter:blur(16px);position:relative;overflow:hidden;cursor:pointer;
+  transition:background .15s;
+}
+.share-cta:active{background:rgba(201,151,58,0.1)}
+.share-cta::before{
+  content:'';position:absolute;top:0;left:20px;right:20px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,151,58,0.28),transparent);
+}
+.share-icon{
+  width:42px;height:42px;border-radius:13px;
+  background:rgba(201,151,58,0.12);border:1px solid rgba(201,151,58,0.2);
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.share-tt{font-size:13.5px;font-weight:500;color:var(--goldl);margin-bottom:2px}
+.share-sb{font-size:11px;color:rgba(201,151,58,0.5)}
+.share-arr{color:rgba(201,151,58,0.35);font-size:20px;margin-left:auto}
+
+/* ── bottom nav ────────────────────────────────────────────────────────── */
+#nav{
+  position:absolute;bottom:0;left:0;right:0;z-index:20;
+  padding:0 6px 28px;display:flex;justify-content:space-around;
+  border-top:1px solid rgba(255,255,255,0.05);
+  background:rgba(5,10,20,0.92);backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:10px 12px 0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-icon{font-size:20px;opacity:.3;transition:opacity .2s;line-height:1}
+.nav-icon.on{opacity:1}
+.nav-lbl{font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);transition:color .2s}
+.nav-lbl.on{color:var(--gold)}
+.nav-pip{width:4px;height:4px;border-radius:50%;background:var(--gold);margin-top:2px;opacity:0;transition:opacity .2s}
+.nav-pip.on{opacity:1}
+
+/* ── sheet overlay ──────────────────────────────────────────────────────── */
+#sheet-bg{
+  position:absolute;inset:0;z-index:30;
+  background:rgba(2,8,16,0.7);opacity:0;pointer-events:none;
+  transition:opacity .3s;backdrop-filter:blur(4px);
+}
+#sheet-bg.show{opacity:1;pointer-events:all}
+
+#sheet{
+  position:absolute;bottom:0;left:0;right:0;z-index:31;
+  background:#0a1628;border-radius:28px 28px 0 0;
+  border-top:1px solid rgba(255,255,255,0.07);
+  transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);
+  max-height:82%;overflow-y:auto;padding:0 0 40px;
+}
+#sheet.show{transform:translateY(0)}
+.sheet-handle{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,0.12);margin:14px auto 20px}
+#sheet-content{padding:0 24px}
+.sheet-title{font-family:var(--serif);font-size:26px;font-weight:300;color:#fff;margin-bottom:4px}
+.sheet-sub{font-size:12px;color:var(--text-s);margin-bottom:20px}
+.sheet-div{height:1px;background:rgba(255,255,255,0.07);margin:16px 0}
+
+.field-row{margin-bottom:14px}
+.field-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-t);margin-bottom:4px}
+.field-val{font-size:14px;color:var(--text-p);font-weight:400}
+.field-val.ok{color:#3db88a} .field-val.warn{color:var(--amber)} .field-val.bad{color:var(--red)}
+
+.sheet-btn{
+  width:100%;padding:14px;border-radius:14px;border:none;
+  font-size:13.5px;font-weight:500;cursor:pointer;
+  font-family:var(--sans);letter-spacing:.2px;margin-top:10px;
+  transition:opacity .15s;
+}
+.sheet-btn:active{opacity:.8}
+.btn-navy{background:#1a3060;color:#fff}
+.btn-gold{background:var(--gold);color:#0a1628}
+.btn-outline{background:transparent;color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.12)}
+
+/* ── transfer steps ─────────────────────────────────────────────────────── */
+.step-bar{
+  display:flex;align-items:center;gap:0;margin:16px 0;
+}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
+.step-item:not(:last-child)::after{
+  content:'';position:absolute;top:12px;left:60%;right:-40%;height:1px;
+  background:rgba(255,255,255,0.1);
+}
+.step-circle{
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:500;color:rgba(255,255,255,0.3);
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+  transition:all .3s;
+}
+.step-circle.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+.step-circle.active{background:var(--gold);color:#0a1628;border-color:var(--gold)}
+.step-lbl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-t)}
+.step-lbl.active{color:var(--gold)}
+
+/* ── record log entries ─────────────────────────────────────────────────── */
+.log-entry{padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.log-entry:last-child{border-bottom:none}
+.log-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.log-date{font-size:9.5px;letter-spacing:1.5px;color:var(--text-t);text-transform:uppercase}
+.log-title{font-size:13.5px;color:var(--text-p);margin-bottom:3px;font-weight:500}
+.log-by{font-size:11px;color:var(--text-s)}
+.log-cost{font-size:11px;color:var(--gold);font-weight:500}
+
+/* ── components ─────────────────────────────────────────────────────────── */
+.comp-row{
+  display:flex;align-items:center;gap:13px;
+  padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;
+}
+.comp-row:last-child{border-bottom:none}
+.comp-icon{
+  width:46px;height:46px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.comp-body{flex:1}
+.comp-name{font-size:14px;font-weight:500;color:var(--text-p);margin-bottom:2px}
+.comp-brand{font-size:11px;color:var(--text-s)}
+.comp-right{display:flex;align-items:center;gap:6px}
+.status-dot-sm{width:7px;height:7px;border-radius:50%}
+
+/* ── sail inventory special ─────────────────────────────────────────────── */
+.sail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 16px}
+.sail-card{
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);
+  border-radius:16px;padding:14px;cursor:pointer;
+  transition:background .15s;position:relative;overflow:hidden;
+}
+.sail-card:active{background:rgba(255,255,255,0.06)}
+.sail-card::before{
+  content:'';position:absolute;top:0;left:12px;right:12px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent);
+}
+.sail-icon{font-size:22px;margin-bottom:8px}
+.sail-name{font-size:13px;font-weight:500;color:var(--text-p);margin-bottom:2px}
+.sail-info{font-size:10.5px;color:var(--text-s)}
+.sail-hours{font-size:10px;color:var(--gold);margin-top:4px}
+
+/* ── marina card ─────────────────────────────────────────────────────────── */
+.marina-card{
+  margin:14px 16px 0;
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);
+  border-radius:20px;overflow:hidden;
+}
+.marina-map{
+  height:100px;
+  background:
+    linear-gradient(180deg,rgba(6,14,28,.0) 0%,rgba(6,14,28,.8) 100%),
+    url('https://images.unsplash.com/photo-1564182842519-8a3b2af3e228?w=700&q=70') center/cover no-repeat;
+  position:relative;
+}
+.marina-pin{
+  position:absolute;bottom:14px;left:18px;
+  display:flex;align-items:center;gap:7px;
+}
+.marina-dot{
+  width:10px;height:10px;border-radius:50%;background:#3db88a;
+  box-shadow:0 0 0 3px rgba(29,158,117,0.25);
+}
+.marina-loc{font-size:12px;color:#fff;font-weight:500;letter-spacing:.2px}
+.marina-info{padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.marina-name{font-size:14px;font-weight:500;color:var(--text-p);margin-bottom:2px}
+.marina-detail{font-size:11px;color:var(--text-s)}
+.marina-weather{text-align:right}
+.weather-temp{font-family:var(--serif);font-size:24px;color:var(--text-p);line-height:1}
+.weather-desc{font-size:10.5px;color:var(--text-s);margin-top:2px}
+
+/* ── compliance items ───────────────────────────────────────────────────── */
+.comp-item{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.comp-item:last-child{border-bottom:none}
+.comp-check{font-size:18px;flex-shrink:0;width:26px;text-align:center}
+.comp-item-body{flex:1}
+.comp-item-t{font-size:13.5px;color:var(--text-p);margin-bottom:2px;font-weight:400}
+.comp-item-s{font-size:11px;color:var(--text-s)}
+.comp-exp{font-size:11px;text-align:right;flex-shrink:0}
+.exp-ok{color:rgba(29,158,117,0.7)} .exp-warn{color:var(--amber)} .exp-bad{color:var(--red)}
+
+/* ── QR preview ──────────────────────────────────────────────────────────── */
+.qr-wrap{
+  margin:16px 0;padding:20px;
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);
+  border-radius:20px;text-align:center;
+}
+.qr-code{
+  width:120px;height:120px;margin:0 auto 12px;
+  background:rgba(255,255,255,0.06);border-radius:12px;
+  display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:10px;
+}
+.qr-cell{border-radius:2px;background:rgba(255,255,255,0.08)}
+.qr-cell.f{background:rgba(201,151,58,0.7)}
+.qr-t{font-size:12px;color:var(--text-s);margin-top:4px}
+
+/* ── transfer screen ─────────────────────────────────────────────────────── */
+.transfer-hero{
+  margin:20px 16px 0;
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);
+  border-radius:24px;padding:22px 20px;text-align:center;
+}
+.transfer-icon{font-size:44px;margin-bottom:12px}
+.transfer-title{font-family:var(--serif);font-size:24px;font-weight:300;color:#fff;margin-bottom:6px}
+.transfer-sub{font-size:12px;color:var(--text-s);line-height:1.6;margin-bottom:0}
+
+.link-box{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;padding:14px 16px;
+  font-size:12px;color:rgba(255,255,255,0.5);letter-spacing:.5px;
+  word-break:break-all;text-align:center;margin:14px 0;
+  font-family:var(--sans);
+}
+
+.owner-history{background:rgba(29,158,117,0.06);border:1px solid rgba(29,158,117,0.12);border-radius:16px;padding:16px;margin:14px 0}
+.oh-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(29,158,117,0.6);margin-bottom:8px}
+.oh-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(29,158,117,0.08)}
+.oh-item:last-child{border-bottom:none}
+.oh-name{font-size:13px;color:var(--text-p);font-weight:500}
+.oh-dates{font-size:11px;color:rgba(29,158,117,0.7)}
+.oh-active{font-size:9.5px;color:#3db88a;background:rgba(29,158,117,0.1);padding:2px 7px;border-radius:100px}
+
+/* ── page-in animations ──────────────────────────────────────────────────── */
+.fade-up{animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.d1{animation-delay:.05s} .d2{animation-delay:.12s} .d3{animation-delay:.19s}
+.d4{animation-delay:.26s} .d5{animation-delay:.33s}
+
+/* ── page centering for desktop ──────────────────────────────────────────── */
+@media(min-width:431px){
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:auto;padding:40px 20px}
+  #shell{flex-shrink:0}
+}
+</style>
+</head>
+<body>
+
+<div id="shell">
+  <div id="bg"></div>
+
+  <div id="screens">
+
+    <!-- ═══════════════════════════════════════════════════════════ SCREEN 0: BOAT -->
+    <div class="screen" id="s0">
+      <div class="sbar">
+        <span class="time">9:41</span>
+        <div class="icons"><span>●●●</span><span style="font-size:11px">▲</span><span>⬛</span></div>
+      </div>
+      <div class="topnav fade-up">
+        <div class="logo">INYA</div>
+        <div class="avatar" onclick="openSheet('profile')">GB</div>
+      </div>
+
+      <!-- boat hero -->
+      <div class="hero-card fade-up d1" onclick="openSheet('boat-detail')">
+        <div class="hero-photo"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-eyebrow">Vessel identity record · since 2018</div>
+          <div class="hero-name">Seraphina</div>
+          <div class="hero-meta">Hanse 418 · 12.4 m · GER-418-22</div>
+          <div class="hero-bottom">
+            <div class="record-wrap">
+              <div class="record-lbl">Record completeness</div>
+              <div class="record-row">
+                <div class="record-bar"><div class="record-fill"></div></div>
+                <div class="record-pct">84%</div>
+              </div>
+            </div>
+            <div class="loc-chip">
+              <div class="loc-dot"></div>
+              Berth D-14, Kiel YC
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- seasonal status -->
+      <div class="status-strip fade-up d2">
+        <div class="status-left">
+          <div class="status-dot-wrap"><div class="status-dot"></div></div>
+          <div>
+            <div class="status-text">In water · Active season</div>
+            <div class="status-sub">Since Apr 12 · Kiel Yacht Club</div>
+          </div>
+        </div>
+        <div class="haul-chip">Haul Sep 2025</div>
+      </div>
+
+      <!-- stats -->
+      <div class="stat-grid fade-up d3">
+        <div class="stat-card">
+          <div class="stat-n warn">2</div>
+          <div class="stat-l">Overdue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-n">6</div>
+          <div class="stat-l">Components</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-n ok">14</div>
+          <div class="stat-l">Log entries</div>
+        </div>
+      </div>
+
+      <!-- estimated value -->
+      <div class="value-card fade-up d3" onclick="openSheet('value')">
+        <div class="val-left">
+          <div class="val-eyebrow">Estimated market value</div>
+          <div class="val-number">€66,000</div>
+          <div class="val-range">Range €62k – €71k · based on record score</div>
+        </div>
+        <div class="val-right">
+          <div class="val-roi">Record ROI</div>
+          <div class="val-roi-num">+€4,200</div>
+        </div>
+      </div>
+
+      <!-- marina & weather -->
+      <div class="marina-card fade-up d4">
+        <div class="marina-map">
+          <div class="marina-pin">
+            <div class="marina-dot"></div>
+            <div class="marina-loc">Kiel Yacht Club · Berth D-14</div>
+          </div>
+        </div>
+        <div class="marina-info">
+          <div>
+            <div class="marina-name">Kieler Yacht-Club e.V.</div>
+            <div class="marina-detail">Hindenburgufer 70 · 24105 Kiel</div>
+          </div>
+          <div class="marina-weather">
+            <div class="weather-temp">17°</div>
+            <div class="weather-desc">SW 14 kn · Partly cloudy</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- upcoming tasks -->
+      <div class="sec-head fade-up d4">
+        <span class="sec-title">Upcoming tasks</span>
+        <span class="sec-link" onclick="goTo(2)">View all →</span>
+      </div>
+      <div class="card-list fade-up d5">
+        <div class="gcard" onclick="openSheet('task-rig')">
+          <div class="gcard-icon gi-warn">🏗️</div>
+          <div class="gcard-body">
+            <div class="gcard-title">Inspect standing rigging terminals</div>
+            <div class="gcard-sub">Rig · Due in 3 days</div>
+          </div>
+          <div class="gbadge gb-warn">Soon</div>
+        </div>
+        <div class="gcard" onclick="openSheet('task-engine')">
+          <div class="gcard-icon gi-bad">⚙️</div>
+          <div class="gcard-body">
+            <div class="gcard-title">Engine oil & filter (200h)</div>
+            <div class="gcard-sub">Engine · Overdue 5 days</div>
+          </div>
+          <div class="gbadge gb-bad">Late</div>
+        </div>
+        <div class="gcard" onclick="openSheet('task-sail')">
+          <div class="gcard-icon gi-ok">⛵</div>
+          <div class="gcard-body">
+            <div class="gcard-title">Check batten pocket wear</div>
+            <div class="gcard-sub">Sails · Due in 3 weeks</div>
+          </div>
+          <div class="gbadge gb-ok">OK</div>
+        </div>
+      </div>
+
+      <!-- share CTA -->
+      <div class="share-cta fade-up d5" onclick="goTo(4)">
+        <div class="share-icon">🔗</div>
+        <div>
+          <div class="share-tt">Share this boat's record</div>
+          <div class="share-sb">Buyers · Surveyors · Race committees</div>
+        </div>
+        <div class="share-arr">›</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ SCREEN 1: RECORD -->
+    <div class="screen" id="s1">
+      <div class="sbar">
+        <span class="time">9:41</span>
+        <div class="icons"><span>●●●</span><span style="font-size:11px">▲</span><span>⬛</span></div>
+      </div>
+      <div class="topnav"><div class="logo">INYA</div><div class="avatar">GB</div></div>
+
+      <div style="padding:20px 20px 0">
+        <div style="font-family:var(--serif);font-size:32px;font-weight:300;color:#fff;margin-bottom:3px;animation:fadeUp .4s ease">Service record</div>
+        <div style="font-size:12px;color:var(--text-s);animation:fadeUp .4s .08s ease both">Seraphina · 14 entries since Apr 2018</div>
+      </div>
+
+      <div style="padding:16px 16px 0;animation:fadeUp .4s .12s ease both">
+        <div class="log-entry">
+          <div class="log-header">
+            <div class="log-date">12 May 2025</div>
+            <div class="gbadge gb-push" style="font-size:9px">Yard pushed</div>
+          </div>
+          <div class="log-title">Engine oil & filter — annual service</div>
+          <div class="log-by">FLY Yachtservice, Hamburg <span class="log-cost">· €380</span></div>
+        </div>
+        <div class="log-entry">
+          <div class="log-header">
+            <div class="log-date">03 Mar 2025</div>
+            <div class="gbadge gb-push" style="font-size:9px">Yard pushed</div>
+          </div>
+          <div class="log-title">Standing rigging inspection — all terminals</div>
+          <div class="log-by">Selden Service Partner, Kiel <span class="log-cost">· €140</span></div>
+        </div>
+        <div class="log-entry">
+          <div class="log-header"><div class="log-date">18 Jan 2025</div></div>
+          <div class="log-title">Pre-season deck hardware & winch service</div>
+          <div class="log-by">Owner</div>
+        </div>
+        <div class="log-entry">
+          <div class="log-header">
+            <div class="log-date">10 Nov 2024</div>
+            <div class="gbadge gb-push" style="font-size:9px">Yard pushed</div>
+          </div>
+          <div class="log-title">Life raft hydrostatic release replaced</div>
+          <div class="log-by">Plastimo Auth. Service <span class="log-cost">· €210</span></div>
+        </div>
+        <div class="log-entry">
+          <div class="log-header"><div class="log-date">04 Sep 2024</div></div>
+          <div class="log-title">Winter lay-up — rig down, engine flushed</div>
+          <div class="log-by">Marina Kiel Yacht Club <span class="log-cost">· €320</span></div>
+        </div>
+        <div class="log-entry">
+          <div class="log-header"><div class="log-date">22 Sep 2023</div></div>
+          <div class="log-title">Antifouling — Jotun Seaforce 60</div>
+          <div class="log-by">Owner <span class="log-cost">· €180 materials</span></div>
+        </div>
+        <div class="log-entry">
+          <div class="log-header">
+            <div class="log-date">Apr 2018</div>
+            <div class="gbadge" style="background:rgba(201,151,58,0.1);color:var(--gold);border:1px solid rgba(201,151,58,0.2);font-size:9px">Delivery</div>
+          </div>
+          <div class="log-title">Boat delivered — component registry created</div>
+          <div class="log-by">Hanse Group, Greifswald</div>
+        </div>
+      </div>
+
+      <div style="padding:16px 16px 0;animation:fadeUp .4s .2s ease both">
+        <button class="sheet-btn btn-gold" onclick="openSheet('export')">⬇ Export Scheckheft PDF</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ SCREEN 2: COMPONENTS -->
+    <div class="screen" id="s2">
+      <div class="sbar">
+        <span class="time">9:41</span>
+        <div class="icons"><span>●●●</span><span style="font-size:11px">▲</span><span>⬛</span></div>
+      </div>
+      <div class="topnav"><div class="logo">INYA</div><div class="avatar">GB</div></div>
+
+      <div style="padding:20px 20px 0">
+        <div style="font-family:var(--serif);font-size:32px;font-weight:300;color:#fff;margin-bottom:3px;animation:fadeUp .4s ease">Components</div>
+        <div style="font-size:12px;color:var(--text-s);animation:fadeUp .4s .08s ease both">6 registered · 4 verified · 84% complete</div>
+      </div>
+
+      <!-- sail inventory -->
+      <div class="sec-head" style="animation:fadeUp .4s .12s ease both">
+        <span class="sec-title">Sail inventory</span>
+        <span class="sec-link">4 sails</span>
+      </div>
+      <div class="sail-grid" style="animation:fadeUp .4s .16s ease both">
+        <div class="sail-card" onclick="openSheet('sail-main')">
+          <div class="sail-icon">⛵</div>
+          <div class="sail-name">Main sail</div>
+          <div class="sail-info">North Sails · 2021</div>
+          <div class="sail-hours">340 hours</div>
+        </div>
+        <div class="sail-card" onclick="openSheet('sail-jib')">
+          <div class="sail-icon">🔺</div>
+          <div class="sail-name">Self-tacking jib</div>
+          <div class="sail-info">North Sails · 2018</div>
+          <div class="sail-hours">820 hours</div>
+        </div>
+        <div class="sail-card" onclick="openSheet('sail-gennaker')">
+          <div class="sail-icon">🪁</div>
+          <div class="sail-name">Gennaker</div>
+          <div class="sail-info">Elvström · 2022</div>
+          <div class="sail-hours">85 hours</div>
+        </div>
+        <div class="sail-card" onclick="openSheet('sail-storm')">
+          <div class="sail-icon">🌀</div>
+          <div class="sail-name">Storm jib</div>
+          <div class="sail-info">Elvström · 2018</div>
+          <div class="sail-hours">12 hours</div>
+        </div>
+      </div>
+
+      <!-- components list -->
+      <div class="sec-head" style="animation:fadeUp .4s .2s ease both">
+        <span class="sec-title">Mechanical & safety</span>
+      </div>
+      <div style="padding:0 16px;animation:fadeUp .4s .24s ease both">
+        <div class="comp-row" onclick="openSheet('comp-rig')">
+          <div class="comp-icon gi-warn">🏗️</div>
+          <div class="comp-body">
+            <div class="comp-name">Selden D2 Rig</div>
+            <div class="comp-brand">Selden · 2019 · Serial SLD-D2-9923</div>
+          </div>
+          <div class="comp-right">
+            <div class="status-dot-sm" style="background:var(--amber)"></div>
+            <span style="color:rgba(255,255,255,0.2);font-size:18px">›</span>
+          </div>
+        </div>
+        <div class="comp-row" onclick="openSheet('comp-engine')">
+          <div class="comp-icon gi-bad">⚙️</div>
+          <div class="comp-body">
+            <div class="comp-name">Yanmar 4JH45</div>
+            <div class="comp-brand">Yanmar · 2018 · 204h on clock</div>
+          </div>
+          <div class="comp-right">
+            <div class="status-dot-sm" style="background:var(--red)"></div>
+            <span style="color:rgba(255,255,255,0.2);font-size:18px">›</span>
+          </div>
+        </div>
+        <div class="comp-row" onclick="openSheet('comp-chart')">
+          <div class="comp-icon gi-ok">📡</div>
+          <div class="comp-body">
+            <div class="comp-name">B&G Zeus 3S Chartplotter</div>
+            <div class="comp-brand">B&G · 2022 · FW 4.1.2 current</div>
+          </div>
+          <div class="comp-right">
+            <div class="status-dot-sm" style="background:#3db88a"></div>
+            <span style="color:rgba(255,255,255,0.2);font-size:18px">›</span>
+          </div>
+        </div>
+        <div class="comp-row" onclick="openSheet('comp-raft')">
+          <div class="comp-icon gi-warn">🛟</div>
+          <div class="comp-body">
+            <div class="comp-name">Plastimo 4-person life raft</div>
+            <div class="comp-brand">Plastimo · 2020 · Service due Oct 2025</div>
+          </div>
+          <div class="comp-right">
+            <div class="status-dot-sm" style="background:var(--amber)"></div>
+            <span style="color:rgba(255,255,255,0.2);font-size:18px">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ SCREEN 3: COMPLIANCE -->
+    <div class="screen" id="s3">
+      <div class="sbar">
+        <span class="time">9:41</span>
+        <div class="icons"><span>●●●</span><span style="font-size:11px">▲</span><span>⬛</span></div>
+      </div>
+      <div class="topnav"><div class="logo">INYA</div><div class="avatar">GB</div></div>
+
+      <div style="padding:20px 20px 0">
+        <div style="font-family:var(--serif);font-size:32px;font-weight:300;color:#fff;margin-bottom:3px;animation:fadeUp .4s ease">Safety</div>
+        <div style="font-size:12px;color:var(--text-s);animation:fadeUp .4s .08s ease both">ISAF Cat. 2 · 6 of 7 items valid · 1 expired</div>
+      </div>
+
+      <!-- score ring visual -->
+      <div style="margin:16px 16px 0;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:20px;display:flex;align-items:center;gap:18px;animation:fadeUp .4s .12s ease both">
+        <div style="text-align:center;flex-shrink:0">
+          <div style="font-family:var(--serif);font-size:42px;font-weight:300;color:var(--amber);line-height:1">6/7</div>
+          <div style="font-size:9px;letter-spacing:2px;color:var(--text-t);text-transform:uppercase;margin-top:3px">Compliant</div>
+        </div>
+        <div>
+          <div style="font-size:13.5px;font-weight:500;color:var(--text-p);margin-bottom:4px">Offshore passage ready</div>
+          <div style="font-size:11.5px;color:var(--text-s);line-height:1.6">Replace flare set before offshore passage. All other safety equipment valid through 2025.</div>
+        </div>
+      </div>
+
+      <div style="padding:0 16px;margin-top:16px;animation:fadeUp .4s .16s ease both">
+        <div class="comp-item">
+          <div class="comp-check">✅</div>
+          <div class="comp-item-body">
+            <div class="comp-item-t">Life raft — Plastimo 4-person</div>
+            <div class="comp-item-s">Last service Nov 2024 · ISO 9650-1</div>
+          </div>
+          <div class="comp-exp exp-ok">Oct 2025</div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-check">❌</div>
+          <div class="comp-item-body">
+            <div class="comp-item-t" style="color:var(--red)">Flare set — 4+2 set</div>
+            <div class="comp-item-s" style="color:rgba(224,90,74,0.6)">Expired 14 days ago</div>
+          </div>
+          <div class="comp-exp exp-bad">Expired</div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-check">✅</div>
+          <div class="comp-item-body">
+            <div class="comp-item-t">EPIRB — Ocean Signal 406MHz</div>
+            <div class="comp-item-s">Registered MMSI 211-123456 · Battery valid</div>
+          </div>
+          <div class="comp-exp exp-ok">Dec 2025</div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-check">⚠️</div>
+          <div class="comp-item-body">
+            <div class="comp-item-t" style="color:var(--amber)">Fire extinguisher — Gloria</div>
+            <div class="comp-item-s">Annual check due</div>
+          </div>
+          <div class="comp-exp exp-warn">Aug 2025</div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-check">✅</div>
+          <div class="comp-item-body">
+            <div class="comp-item-t">Harness & tethers — Spinlock</div>
+            <div class="comp-item-s">3 sets · Inspected Jan 2025</div>
+          </div>
+          <div class="comp-exp exp-ok">Sep 2025</div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-check">✅</div>
+          <div class="comp-item-body">
+            <div class="comp-item-t">Storm jib + trysail — Elvström</div>
+            <div class="comp-item-s">Both aboard and accessible</div>
+          </div>
+          <div class="comp-exp exp-ok">—</div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-check">✅</div>
+          <div class="comp-item-body">
+            <div class="comp-item-t">Navigation lights — Hella</div>
+            <div class="comp-item-s">LED all-round, tri-colour masthead</div>
+          </div>
+          <div class="comp-exp exp-ok">—</div>
+        </div>
+      </div>
+
+      <!-- QR section -->
+      <div style="margin:16px 16px 0;animation:fadeUp .4s .2s ease both">
+        <button class="sheet-btn btn-gold" style="margin-top:0" onclick="openSheet('compliance-qr')">
+          Generate race committee QR code
+        </button>
+        <button class="sheet-btn btn-outline" onclick="openSheet('share-compliance')">
+          Share compliance link
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ SCREEN 4: TRANSFER -->
+    <div class="screen" id="s4">
+      <div class="sbar">
+        <span class="time">9:41</span>
+        <div class="icons"><span>●●●</span><span style="font-size:11px">▲</span><span>⬛</span></div>
+      </div>
+      <div class="topnav"><div class="logo">INYA</div><div class="avatar">GB</div></div>
+
+      <div style="padding:20px 20px 0">
+        <div style="font-family:var(--serif);font-size:32px;font-weight:300;color:#fff;margin-bottom:3px;animation:fadeUp .4s ease">Transfer</div>
+        <div style="font-size:12px;color:var(--text-s);animation:fadeUp .4s .08s ease both">When you sell — the record travels with the boat</div>
+      </div>
+
+      <!-- step bar -->
+      <div style="padding:20px 20px 0;animation:fadeUp .4s .12s ease both">
+        <div class="step-bar" id="stepBar">
+          <div class="step-item">
+            <div class="step-circle active" id="sc0">1</div>
+            <div class="step-lbl active" id="sl0">Prepare</div>
+          </div>
+          <div class="step-item">
+            <div class="step-circle" id="sc1">2</div>
+            <div class="step-lbl" id="sl1">Preview</div>
+          </div>
+          <div class="step-item">
+            <div class="step-circle" id="sc2">3</div>
+            <div class="step-lbl" id="sl2">Transfer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- step 0 -->
+      <div id="ts0" style="animation:fadeUp .4s .16s ease both">
+        <div style="padding:16px 16px 0">
+          <div class="gcard" style="flex-direction:column;align-items:flex-start;gap:10px;cursor:default">
+            <div style="font-size:11px;color:var(--text-s);margin-bottom:4px">What the buyer receives:</div>
+            <div style="display:flex;flex-direction:column;gap:10px;width:100%">
+              <div style="display:flex;gap:12px;align-items:center">
+                <span style="font-size:18px">📦</span>
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--text-p)">6 component records</div>
+                  <div style="font-size:11px;color:var(--text-s)">Full provenance — sail inventory, rig, engine, safety</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center">
+                <span style="font-size:18px">📋</span>
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--text-p)">14 service entries</div>
+                  <div style="font-size:11px;color:var(--text-s)">From delivery 2018 to present</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center">
+                <span style="font-size:18px">🛡️</span>
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--text-p)">Compliance status</div>
+                  <div style="font-size:11px;color:var(--text-s)">6/7 items valid — full offshore record</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center">
+                <span style="font-size:18px">📈</span>
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--text-p)">Sail hours logged</div>
+                  <div style="font-size:11px;color:var(--text-s)">Per sail — 4-sail inventory tracked</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="sheet-btn btn-gold" onclick="nextTransferStep(1)" style="margin-top:14px">
+            Generate buyer preview link
+          </button>
+        </div>
+      </div>
+
+      <!-- step 1 (hidden) -->
+      <div id="ts1" style="display:none;padding:0 16px;animation:fadeUp .4s ease both">
+        <div class="link-box">inya.app/r/seraphina-hanse418-ger22</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
+          <button class="sheet-btn btn-navy" style="margin-top:0" onclick="copyLink()">Copy link</button>
+          <button class="sheet-btn btn-outline" style="margin-top:0">WhatsApp</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-s);line-height:1.7;margin-bottom:14px;padding:14px;background:rgba(255,255,255,0.03);border-radius:14px;border:1px solid rgba(255,255,255,0.06)">
+          Buyer accesses the full record — no INYA account needed. You'll be notified when they view it. Once sale is agreed, confirm below.
+        </div>
+        <button class="sheet-btn btn-gold" onclick="nextTransferStep(2)">Confirm sale & transfer record</button>
+        <button class="sheet-btn btn-outline" onclick="nextTransferStep(0)">Back</button>
+      </div>
+
+      <!-- step 2 (hidden) -->
+      <div id="ts2" style="display:none;padding:0 16px;animation:fadeUp .4s ease both">
+        <div style="text-align:center;padding:24px 0 16px">
+          <div style="font-size:50px;margin-bottom:12px">✅</div>
+          <div style="font-family:var(--serif);font-size:26px;font-weight:300;color:#fff;margin-bottom:6px">Record transferred</div>
+          <div style="font-size:12px;color:var(--text-s);line-height:1.7">Seraphina's full record has moved to the new owner's account. The boat's story continues.</div>
+        </div>
+        <div class="owner-history">
+          <div class="oh-lbl">Your ownership archive</div>
+          <div class="oh-item">
+            <div>
+              <div class="oh-name">Gerrit B.</div>
+              <div style="font-size:11px;color:rgba(29,158,117,0.6)">Apr 2018 — Today</div>
+            </div>
+            <div class="oh-active">Archived</div>
+          </div>
+          <div class="oh-item">
+            <div>
+              <div class="oh-name">Previous owner</div>
+              <div style="font-size:11px;color:rgba(29,158,117,0.6)">Mar 2015 — Apr 2018</div>
+            </div>
+          </div>
+        </div>
+        <button class="sheet-btn btn-gold" onclick="nextTransferStep(0)">Start record for your next boat</button>
+      </div>
+
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- ── bottom nav ──────────────────────────────────────────────────────── -->
+  <div id="nav">
+    <div class="nav-item" onclick="goTo(0)" id="ni0">
+      <div class="nav-icon on" id="nn0">⚓</div>
+      <div class="nav-lbl on" id="nl0">Boat</div>
+      <div class="nav-pip on" id="np0"></div>
+    </div>
+    <div class="nav-item" onclick="goTo(1)" id="ni1">
+      <div class="nav-icon" id="nn1">📋</div>
+      <div class="nav-lbl" id="nl1">Record</div>
+      <div class="nav-pip" id="np1"></div>
+    </div>
+    <div class="nav-item" onclick="goTo(2)" id="ni2">
+      <div class="nav-icon" id="nn2">🔧</div>
+      <div class="nav-lbl" id="nl2">Parts</div>
+      <div class="nav-pip" id="np2"></div>
+    </div>
+    <div class="nav-item" onclick="goTo(3)" id="ni3">
+      <div class="nav-icon" id="nn3">🛡️</div>
+      <div class="nav-lbl" id="nl3">Safety</div>
+      <div class="nav-pip" id="np3"></div>
+    </div>
+    <div class="nav-item" onclick="goTo(4)" id="ni4">
+      <div class="nav-icon" id="nn4">🔄</div>
+      <div class="nav-lbl" id="nl4">Transfer</div>
+      <div class="nav-pip" id="np4"></div>
+    </div>
+  </div>
+
+  <!-- ── sheet overlay ──────────────────────────────────────────────────── -->
+  <div id="sheet-bg" onclick="closeSheet()"></div>
+  <div id="sheet">
+    <div class="sheet-handle"></div>
+    <div id="sheet-content"></div>
+  </div>
+
+</div><!-- /shell -->
+
+<script>
+// ── navigation ───────────────────────────────────────────────────────────────
+let curTab = 0;
+const scW = document.querySelector('.screen').offsetWidth || 390;
+
+function goTo(n) {
+  curTab = n;
+  document.getElementById('screens').style.transform = `translateX(-${n * scW}px)`;
+  for (let i = 0; i < 5; i++) {
+    ['nn','nl','np'].forEach(p => {
+      const el = document.getElementById(p+i);
+      if (!el) return;
+      el.classList.toggle('on', i === n);
+    });
+  }
+  document.querySelectorAll('.screen')[n].scrollTo(0, 0);
+}
+
+// ── transfer flow ─────────────────────────────────────────────────────────────
+let tStep = 0;
+function nextTransferStep(step) {
+  tStep = step;
+  [0,1,2].forEach(i => {
+    document.getElementById('ts'+i).style.display = i === step ? 'block' : 'none';
+    const sc = document.getElementById('sc'+i);
+    const sl = document.getElementById('sl'+i);
+    sc.classList.toggle('done', i < step);
+    sc.classList.toggle('active', i === step);
+    sc.textContent = i < step ? '✓' : i + 1;
+    sl.classList.toggle('active', i === step);
+  });
+}
+
+// ── sheet system ─────────────────────────────────────────────────────────────
+const sheets = {
+  'boat-detail': {
+    title: 'Seraphina',
+    sub: 'Hanse 418 · 2018 · GER-418-22',
+    body: `
+      <div class="field-row"><div class="field-lbl">Type</div><div class="field-val">Hanse 418 — Monohull cruiser/racer</div></div>
+      <div class="field-row"><div class="field-lbl">LOA</div><div class="field-val">12.4 m (40'8")</div></div>
+      <div class="field-row"><div class="field-lbl">Beam</div><div class="field-val">4.17 m</div></div>
+      <div class="field-row"><div class="field-lbl">Draft</div><div class="field-val">2.1 m</div></div>
+      <div class="field-row"><div class="field-lbl">Displacement</div><div class="field-val">9,800 kg</div></div>
+      <div class="field-row"><div class="field-lbl">Engine</div><div class="field-val">Yanmar 4JH45 · 45 HP</div></div>
+      <div class="field-row"><div class="field-lbl">Sail area upwind</div><div class="field-val">82 m²</div></div>
+      <div class="field-row"><div class="field-lbl">Hull ID</div><div class="field-val">GER-418-22</div></div>
+      <div class="field-row"><div class="field-lbl">Home port</div><div class="field-val">Kieler Yacht-Club · Berth D-14</div></div>
+      <div class="field-row"><div class="field-lbl">Delivery date</div><div class="field-val">April 2018 · Hanse, Greifswald</div></div>
+      <button class="sheet-btn btn-navy" onclick="closeSheet()">Close</button>
+    `
+  },
+  'task-rig': {
+    title: 'Standing rigging inspection',
+    sub: 'Rig · Due in 3 days · Selden D2',
+    body: `
+      <div class="field-row"><div class="field-lbl">Category</div><div class="field-val">Rig / standing rigging</div></div>
+      <div class="field-row"><div class="field-lbl">Priority</div><div class="field-val warn">Soon — 3 days remaining</div></div>
+      <div class="field-row"><div class="field-lbl">Why it matters</div><div class="field-val" style="font-size:13px;line-height:1.6;color:rgba(255,255,255,0.55)">Swage terminals on shrouds fail from the inside — invisible until fracture. Annual visual check of all T-balls, toggles, turnbuckles, and chainplates. Surface corrosion spotted at lower shroud tangs in March — re-inspect before offshore.</div></div>
+      <div class="field-row"><div class="field-lbl">Last done</div><div class="field-val">03 Mar 2025 · Selden Service, Kiel</div></div>
+      <div class="field-row"><div class="field-lbl">Rig age</div><div class="field-val">6 seasons · est. 12,000 nm</div></div>
+      <button class="sheet-btn btn-gold" onclick="closeSheet()">Log as complete</button>
+      <button class="sheet-btn btn-outline" onclick="closeSheet()">Snooze 7 days</button>
+    `
+  },
+  'task-engine': {
+    title: 'Engine oil & filter change',
+    sub: 'Engine · Overdue 5 days · 204h on clock',
+    body: `
+      <div class="field-row"><div class="field-lbl">Engine</div><div class="field-val">Yanmar 4JH45 · 45 HP</div></div>
+      <div class="field-row"><div class="field-lbl">Status</div><div class="field-val bad">Overdue — 204h on 200h interval</div></div>
+      <div class="field-row"><div class="field-lbl">Service interval</div><div class="field-val">Every 200 engine hours or annually</div></div>
+      <div class="field-row"><div class="field-lbl">Last service</div><div class="field-val">12 May 2025 · FLY Yachtservice</div></div>
+      <div class="field-row"><div class="field-lbl">Recommended oil</div><div class="field-val">Yanmar 10W-30 4-stroke · 4.5L</div></div>
+      <div class="field-row"><div class="field-lbl">Also check</div><div class="field-val" style="font-size:13px;line-height:1.6;color:rgba(255,255,255,0.55)">Raw water impeller (every 2 seasons), zinc anodes, fuel filter, belt tension, hose clamps.</div></div>
+      <button class="sheet-btn btn-gold" onclick="closeSheet()">Book FLY Yachtservice</button>
+      <button class="sheet-btn btn-outline" onclick="closeSheet()">Log DIY service</button>
+    `
+  },
+  'task-sail': {
+    title: 'Check batten pocket wear',
+    sub: 'Sails · Due in 3 weeks',
+    body: `
+      <div class="field-row"><div class="field-lbl">Sail</div><div class="field-val">Main sail — North Sails 2021</div></div>
+      <div class="field-row"><div class="field-lbl">Hours on sail</div><div class="field-val">340 hours</div></div>
+      <div class="field-row"><div class="field-lbl">What to check</div><div class="field-val" style="font-size:13px;line-height:1.6;color:rgba(255,255,255,0.55)">Inspect batten pocket stitching at leech end — high-load area. Check for UV wear on leech tape. Minor chafe visible from March inspection at 3rd batten pocket. Consider sail loft check before autumn racing season.</div></div>
+      <button class="sheet-btn btn-navy" onclick="closeSheet()">Log as complete</button>
+    `
+  },
+  'comp-rig': {
+    title: 'Selden D2 Rig',
+    sub: 'Standing rigging · Installed Jun 2019',
+    body: `
+      <div class="field-row"><div class="field-lbl">Serial number</div><div class="field-val">SLD-D2-9923</div></div>
+      <div class="field-row"><div class="field-lbl">Installed</div><div class="field-val">June 2019 · Kiel Yacht Club</div></div>
+      <div class="field-row"><div class="field-lbl">Status</div><div class="field-val warn">Attention — corrosion at lower shroud tangs</div></div>
+      <div class="field-row"><div class="field-lbl">Seasons in service</div><div class="field-val">6 seasons · est. 12,000 nm</div></div>
+      <div class="field-row"><div class="field-lbl">Expected lifespan</div><div class="field-val">8–10 seasons or 1 circumnavigation</div></div>
+      <div class="field-row"><div class="field-lbl">Notes</div><div class="field-val" style="font-size:13px;line-height:1.6;color:rgba(255,255,255,0.55)">Surface corrosion at lower shroud T-ball sockets noted Mar 2025 inspection. Rig is mid-life. Plan replacement inspection for 2026 season. Rig tuning last done Apr 2025.</div></div>
+      <button class="sheet-btn btn-gold" onclick="closeSheet()">Log service entry</button>
+      <button class="sheet-btn btn-outline" onclick="closeSheet()">Request Selden inspection</button>
+    `
+  },
+  'comp-engine': {
+    title: 'Yanmar 4JH45',
+    sub: 'Engine · 204 hours · 2018',
+    body: `
+      <div class="field-row"><div class="field-lbl">Serial number</div><div class="field-val">YN-4JH-88312</div></div>
+      <div class="field-row"><div class="field-lbl">Installed</div><div class="field-val">March 2018 · Hanse delivery</div></div>
+      <div class="field-row"><div class="field-lbl">Hours on clock</div><div class="field-val bad">204h — oil change overdue</div></div>
+      <div class="field-row"><div class="field-lbl">Last service</div><div class="field-val">May 2025 · FLY Yachtservice</div></div>
+      <div class="field-row"><div class="field-lbl">Impeller</div><div class="field-val">Replaced 2022 · Due again 2024</div></div>
+      <div class="field-row"><div class="field-lbl">Zincs</div><div class="field-val">Last changed Sep 2024 at haul-out</div></div>
+      <button class="sheet-btn btn-gold" onclick="closeSheet()">Log service entry</button>
+    `
+  },
+  'comp-chart': {
+    title: 'B&G Zeus 3S Chartplotter',
+    sub: 'Electronics · 2022 · Firmware current',
+    body: `
+      <div class="field-row"><div class="field-lbl">Serial</div><div class="field-val">BG-Z3S-6614</div></div>
+      <div class="field-row"><div class="field-lbl">Installed</div><div class="field-val">January 2022</div></div>
+      <div class="field-row"><div class="field-lbl">Firmware</div><div class="field-val ok">v4.1.2 — current</div></div>
+      <div class="field-row"><div class="field-lbl">AIS</div><div class="field-val">Class B transponder — tested Apr 2025</div></div>
+      <button class="sheet-btn btn-navy" onclick="closeSheet()">Close</button>
+    `
+  },
+  'comp-raft': {
+    title: 'Plastimo 4-person life raft',
+    sub: 'Safety · ISO 9650-1 offshore certified',
+    body: `
+      <div class="field-row"><div class="field-lbl">Serial</div><div class="field-val">PL-2020-44A</div></div>
+      <div class="field-row"><div class="field-lbl">Installed</div><div class="field-val">August 2020</div></div>
+      <div class="field-row"><div class="field-lbl">Standard</div><div class="field-val">ISO 9650-1 · Offshore</div></div>
+      <div class="field-row"><div class="field-lbl">Next service</div><div class="field-val warn">October 2025 — book now</div></div>
+      <div class="field-row"><div class="field-lbl">Hydrostatic release</div><div class="field-val">Replaced Nov 2024 · Hammar H20</div></div>
+      <button class="sheet-btn btn-gold" onclick="closeSheet()">Book service — Plastimo dealer</button>
+    `
+  },
+  'sail-main': {
+    title: 'Main sail',
+    sub: 'North Sails · Full-batten · 2021',
+    body: `
+      <div class="field-row"><div class="field-lbl">Sailmaker</div><div class="field-val">North Sails, Hamburg</div></div>
+      <div class="field-row"><div class="field-lbl">Year</div><div class="field-val">2021</div></div>
+      <div class="field-row"><div class="field-lbl">Hours logged</div><div class="field-val">340 hours</div></div>
+      <div class="field-row"><div class="field-lbl">Condition</div><div class="field-val warn">Minor UV wear on leech tape — 3rd batten pocket chafe</div></div>
+      <div class="field-row"><div class="field-lbl">Battens</div><div class="field-val">4 full-length carbon battens</div></div>
+      <div class="field-row"><div class="field-lbl">Sail area</div><div class="field-val">46 m²</div></div>
+      <button class="sheet-btn btn-navy" onclick="closeSheet()">Log sail hours</button>
+    `
+  },
+  'sail-jib': {
+    title: 'Self-tacking jib',
+    sub: 'North Sails · Original · 2018',
+    body: `
+      <div class="field-row"><div class="field-lbl">Sailmaker</div><div class="field-val">North Sails (Hanse OEM)</div></div>
+      <div class="field-row"><div class="field-lbl">Year</div><div class="field-val">2018 — Original delivery</div></div>
+      <div class="field-row"><div class="field-lbl">Hours logged</div><div class="field-val warn">820 hours — consider replacement</div></div>
+      <div class="field-row"><div class="field-lbl">Note</div><div class="field-val" style="font-size:13px;line-height:1.6;color:rgba(255,255,255,0.55)">Hanse self-tacking system — single-sheeted jib on jib track. UV strip in good condition. Clew reinforcement shows early wear. Budget for replacement in 2026.</div></div>
+      <button class="sheet-btn btn-navy" onclick="closeSheet()">Log sail hours</button>
+    `
+  },
+  'sail-gennaker': {
+    title: 'Gennaker',
+    sub: 'Elvström · Asymmetric · 2022',
+    body: `
+      <div class="field-row"><div class="field-lbl">Type</div><div class="field-val">Asymmetric spinnaker / gennaker</div></div>
+      <div class="field-row"><div class="field-lbl">Sailmaker</div><div class="field-val">Elvström Sails</div></div>
+      <div class="field-row"><div class="field-lbl">Hours logged</div><div class="field-val ok">85 hours — excellent condition</div></div>
+      <div class="field-row"><div class="field-lbl">Sail area</div><div class="field-val">~130 m²</div></div>
+      <button class="sheet-btn btn-navy" onclick="closeSheet()">Log sail hours</button>
+    `
+  },
+  'sail-storm': {
+    title: 'Storm jib',
+    sub: 'Elvström · ISO compliant · 2018',
+    body: `
+      <div class="field-row"><div class="field-lbl">Standard</div><div class="field-val">ISAF Cat. 2 compliant</div></div>
+      <div class="field-row"><div class="field-lbl">Hours logged</div><div class="field-val ok">12 hours — as new</div></div>
+      <div class="field-row"><div class="field-lbl">Storage</div><div class="field-val">Forward locker — accessible</div></div>
+      <div class="field-row"><div class="field-lbl">Note</div><div class="field-val" style="font-size:13px;line-height:1.6;color:rgba(255,255,255,0.55)">Required for offshore compliance ISAF Cat. 2. Hanked to inner forestay. Last deployed 2022 North Sea passage.</div></div>
+      <button class="sheet-btn btn-navy" onclick="closeSheet()">Close</button>
+    `
+  },
+  'value': {
+    title: 'Market value estimate',
+    sub: 'Based on record completeness & market data',
+    body: `
+      <div style="text-align:center;padding:12px 0 16px">
+        <div style="font-family:var(--serif);font-size:44px;font-weight:300;color:var(--goldl)">€66,000</div>
+        <div style="font-size:12px;color:var(--text-s);margin-top:4px">Range €62,000 – €71,000</div>
+      </div>
+      <div class="field-row"><div class="field-lbl">Base value (condition)</div><div class="field-val">€61,800</div></div>
+      <div class="field-row"><div class="field-lbl">Record premium (84%)</div><div class="field-val ok">+€4,200</div></div>
+      <div class="field-row"><div class="field-lbl">Survey cost saving</div><div class="field-val ok">~€500–800 for buyer</div></div>
+      <div class="field-row"><div class="field-lbl">If record were 100%</div><div class="field-val">Est. +€1,400 additional</div></div>
+      <div class="field-row"><div class="field-lbl">Missing for 100%</div><div class="field-val warn">Anchor windlass, dinghy, battery specs</div></div>
+      <button class="sheet-btn btn-gold" onclick="closeSheet()">Complete your record</button>
+    `
+  },
+  'compliance-qr': {
+    title: 'Compliance QR code',
+    sub: 'ISAF Cat. 2 · Seraphina · Valid today',
+    body: `
+      <div class="qr-wrap">
+        <div class="qr-code" id="qrGrid"></div>
+        <div class="qr-t">inya.app/c/seraphina-isaf-2025</div>
+      </div>
+      <div class="field-row"><div class="field-lbl">Scope</div><div class="field-val">ISAF Special Regulations Category 2</div></div>
+      <div class="field-row"><div class="field-lbl">Status</div><div class="field-val warn">6/7 — Flare set expired</div></div>
+      <div class="field-row"><div class="field-lbl">Generated</div><div class="field-val">Today · Timestamped & signed</div></div>
+      <div class="field-row"><div class="field-lbl">Valid for</div><div class="field-val">ARC, RORC Fastnet, offshore entries</div></div>
+      <button class="sheet-btn btn-gold" onclick="closeSheet()">Share with race committee</button>
+    `
+  },
+  'share-compliance': {
+    title: 'Share compliance',
+    sub: 'Anyone with the link can view',
+    body: `
+      <div class="link-box">inya.app/c/seraphina-isaf-2025</div>
+      <button class="sheet-btn btn-gold" onclick="copyLink();closeSheet()">Copy link</button>
+      <button class="sheet-btn btn-outline" onclick="closeSheet()">Cancel</button>
+    `
+  },
+  'export': {
+    title: 'Export Scheckheft',
+    sub: 'Full maintenance record as PDF',
+    body: `
+      <div class="field-row"><div class="field-lbl">Includes</div><div class="field-val">14 service entries, 6 components, ownership history, sail inventory, compliance status</div></div>
+      <div class="field-row"><div class="field-lbl">Format</div><div class="field-val">Professional PDF · A4 · Branded INYA</div></div>
+      <div class="field-row"><div class="field-lbl">Use cases</div><div class="field-val" style="font-size:13px;line-height:1.6;color:rgba(255,255,255,0.55)">Sale listing, insurance application, pre-purchase surveyor briefing, financing application, marina documentation.</div></div>
+      <button class="sheet-btn btn-gold" onclick="closeSheet()">Generate & download PDF</button>
+      <button class="sheet-btn btn-outline" onclick="closeSheet()">Cancel</button>
+    `
+  },
+  'profile': {
+    title: 'Gerrit Bottemöller',
+    sub: 'Boat owner · INYA member since 2018',
+    body: `
+      <div class="field-row"><div class="field-lbl">Vessels</div><div class="field-val">Seraphina — Hanse 418 (2018)</div></div>
+      <div class="field-row"><div class="field-lbl">Total log entries</div><div class="field-val">14 entries · 7 years</div></div>
+      <div class="field-row"><div class="field-lbl">Subscription</div><div class="field-val ok">Basic · €10/month · Active</div></div>
+      <div class="field-row"><div class="field-lbl">Werft connection</div><div class="field-val ok">FLY Yachtservice, Hamburg · Connected</div></div>
+      <button class="sheet-btn btn-navy" onclick="closeSheet()">Edit profile</button>
+      <button class="sheet-btn btn-outline" onclick="closeSheet()">Close</button>
+    `
+  }
+};
+
+function openSheet(key) {
+  const d = sheets[key];
+  if (!d) return;
+  document.getElementById('sheet-content').innerHTML = `
+    <div class="sheet-title">${d.title}</div>
+    <div class="sheet-sub">${d.sub}</div>
+    <div class="sheet-div"></div>
+    ${d.body}
+  `;
+  document.getElementById('sheet-bg').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+  // build QR if needed
+  if (key === 'compliance-qr') buildQR();
+}
+
+function closeSheet() {
+  document.getElementById('sheet-bg').classList.remove('show');
+  document.getElementById('sheet').classList.remove('show');
+}
+
+function copyLink() {
+  const btn = event.target;
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => btn.textContent = 'Copy link', 1800);
+}
+
+// simple QR-like pattern for decoration
+function buildQR() {
+  const grid = document.getElementById('qrGrid');
+  if (!grid) return;
+  const pattern = [1,0,1,0,1,1,0,0,1,0,1,1,1,0,1,1,0,0,1,0,0,1,1,0,1,
+                   0,1,1,0,1,1,0,0,1,0,0,1,0,1,1,0,1,1,0,1,0,1,0,1];
+  grid.innerHTML = pattern.map((v,i) =>
+    `<div class="qr-cell${v ? ' f' : ''}"></div>`
+  ).join('');
+}
+
+// handle screen width changes
+window.addEventListener('resize', () => {
+  const w = document.querySelector('.screen').offsetWidth;
+  document.getElementById('screens').style.transition = 'none';
+  document.getElementById('screens').style.transform = `translateX(-${curTab * w}px)`;
+  requestAnimationFrame(() => {
+    document.getElementById('screens').style.transition = '';
+  });
+});
+</script>
+</body>
+</html>
