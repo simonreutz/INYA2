@@ -32,7 +32,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:
 }
 @media(max-width:430px){
   #shell{width:100vw;height:100dvh;border-radius:0}
-  .screen{min-width:100vw;width:100vw;height:100dvh;}
+  #screens{bottom:calc(88px + env(safe-area-inset-bottom, 0px));}
+  .screen{min-width:100vw;width:100vw;}
   body{background:#060e1c}
 }
 
@@ -59,14 +60,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:
 
 /* ── screens container ─────────────────────────────────────────────────── */
 #screens{
-  position:absolute;top:0;left:0;bottom:0;right:0;z-index:1;
+  position:absolute;top:0;left:0;right:0;bottom:88px;z-index:1;
   display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1);
   will-change:transform;
 }
 .screen{
-  min-width:390px;width:390px;height:844px;
+  min-width:390px;width:390px;height:100%;
   overflow-y:scroll;overflow-x:hidden;
-  padding-bottom:130px;
+  padding-bottom:40px;
   -webkit-overflow-scrolling:touch;
   -ms-overflow-style:none;scrollbar-width:none;
   overscroll-behavior-y:contain;
