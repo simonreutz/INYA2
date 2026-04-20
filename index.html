@@ -64,7 +64,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:
 .screen{
   min-width:390px;width:390px;height:844px;
   overflow-y:auto;overflow-x:hidden;
-  padding-bottom:90px;
+  padding-bottom:130px;
   -ms-overflow-style:none;scrollbar-width:none;
 }
 .screen::-webkit-scrollbar{display:none}
@@ -109,7 +109,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:
 /* boat photo using unsplash sailing image */
 .hero-photo{
   position:absolute;inset:0;
-  background:url('https://images.unsplash.com/photo-1500932334442-8761ee4810a7?w=800&q=80') center/cover no-repeat;
+  background:
+    radial-gradient(ellipse 120% 80% at 75% 30%, rgba(20,80,160,0.55) 0%,transparent 60%),
+    radial-gradient(ellipse 80% 60% at 20% 70%, rgba(8,40,90,0.6) 0%,transparent 55%),
+    radial-gradient(ellipse 100% 50% at 50% 100%, rgba(4,20,55,0.8) 0%,transparent 60%),
+    linear-gradient(160deg,#0e3060 0%,#071e42 35%,#040f28 70%,#020810 100%);
+}
+/* subtle wave texture on hero */
+.hero-photo::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    -35deg,transparent 0,transparent 60px,
+    rgba(255,255,255,0.015) 60px,rgba(255,255,255,0.015) 61px
+  );
 }
 .hero-overlay{
   position:absolute;inset:0;
@@ -418,8 +430,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020810;font-family:
 .marina-map{
   height:100px;
   background:
-    linear-gradient(180deg,rgba(6,14,28,.0) 0%,rgba(6,14,28,.8) 100%),
-    url('https://images.unsplash.com/photo-1564182842519-8a3b2af3e228?w=700&q=70') center/cover no-repeat;
+    linear-gradient(180deg,rgba(6,14,28,0) 0%,rgba(6,14,28,0.85) 100%),
+    radial-gradient(ellipse 120% 100% at 60% 0%, rgba(14,60,120,0.7) 0%,transparent 55%),
+    radial-gradient(ellipse 80% 60% at 10% 50%, rgba(8,35,80,0.5) 0%,transparent 50%),
+    linear-gradient(160deg,#0a2848 0%,#061828 50%,#030f20 100%);
   position:relative;
 }
 .marina-pin{
